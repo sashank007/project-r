@@ -242,7 +242,7 @@ export default function LinkProcessingScreen() {
             color={Colors[colorScheme ?? 'dark'].tint}
           />
           <ThemedText type="title" style={styles.title}>
-            Save Your Videos
+            Project R
           </ThemedText>
           <ThemedText style={styles.subtitle}>
             {mode === 'file' 

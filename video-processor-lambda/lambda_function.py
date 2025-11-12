@@ -1278,16 +1278,31 @@ def extract_text_and_analyze_frames(frame_paths: List[str]) -> Tuple[str, str]:
                 "type": "text",
                 "text": f"""These are frames {batch_start+1}-{batch_end} from a screen recording video (batch {batch_num} of {total_batches}).
 
-Analyze these frames and provide:
+Provide COMPREHENSIVE analysis of these frames:
 
-1. EXTRACTED TEXT: Extract ALL visible text from the screen (button labels, menu items, app names, UI elements, any text visible). List each text item clearly.
+1. **EXTRACTED TEXT**: 
+   - Extract ALL visible text from the screen
+   - Include button labels, menu items, app names, UI elements
+   - Capture any text, numbers, or symbols visible
+   - List each text item clearly and completely
+   - Note the context or location of each text element
 
-2. VISUAL ANALYSIS: Describe what's happening in this segment, key visual elements, main topics, themes, or educational content. Note any progression or changes.
+2. **VISUAL ANALYSIS**: Provide DETAILED description including:
+   - What application or software is being used?
+   - What specific actions or interactions are shown?
+   - What UI elements, menus, or controls are visible?
+   - What workflow, process, or steps are being demonstrated?
+   - What tools, features, or functions are being used?
+   - What is the purpose or goal of this segment?
+   - How does this segment progress the tutorial/workflow?
+   - Any important details, settings, or configurations shown?
+
+Be extremely thorough and detailed. Describe everything visible and analyze the meaning and purpose.
 
 Format your response as JSON:
 {{
-  "extracted_text": "All text items from the screen in this segment, one per line",
-  "visual_analysis": "Detailed description of visual content and what's happening in this segment"
+  "extracted_text": "All text items from the screen in this segment, one per line with context",
+  "visual_analysis": "Comprehensive and detailed description of all visual content, actions, and purpose in this segment"
 }}"""
             }]
             
@@ -1341,18 +1356,43 @@ Format your response as JSON:
                 for a in all_analyses
             ])
             
-            synthesis_prompt = f"""You have analyzed a screen recording video by processing it in {len(all_analyses)} segments. Here are the analyses:
+            synthesis_prompt = f"""You have analyzed a screen recording video by processing it in {len(all_analyses)} segments. Here are the detailed analyses:
 
 {combined_analyses}
 
-Based on all these segment analyses, provide a comprehensive description of the ENTIRE screen recording that:
-1. Captures the complete workflow/tutorial being demonstrated
-2. Identifies all steps and processes shown
-3. Describes the progression and flow of the tutorial
-4. Notes all tools, apps, and UI elements used throughout
-5. Provides a complete understanding of what the full video demonstrates
+Based on all these segment analyses, provide a COMPREHENSIVE and DETAILED description of the ENTIRE screen recording that:
 
-Be comprehensive and detailed, covering the entire video content."""
+1. **Complete Workflow & Tutorial**:
+   - Full step-by-step workflow or tutorial being demonstrated
+   - Complete sequence of actions from start to finish
+   - All processes, procedures, or methods shown
+   - Complete understanding of what is being taught
+
+2. **All Steps & Processes**:
+   - Every single step, action, or interaction shown
+   - Complete sequence of operations performed
+   - All procedures, techniques, or methods demonstrated
+   - Full progression from beginning to end
+
+3. **Complete Tool & App Inventory**:
+   - All applications, software, or tools used
+   - All features, functions, or capabilities demonstrated
+   - All UI elements, menus, or controls interacted with
+   - Complete list of technologies or platforms shown
+
+4. **Detailed Visual Content**:
+   - Complete description of all visual elements
+   - All text, labels, and on-screen information
+   - All UI components, layouts, and designs
+   - Complete visual narrative of the tutorial
+
+5. **Comprehensive Understanding**:
+   - Complete understanding of what the video teaches
+   - Full context and purpose of the tutorial
+   - All important details and nuances
+   - Complete picture of the educational value
+
+Be EXTREMELY comprehensive, detailed, and thorough. Cover every aspect of the screen recording. This analysis will be used to generate summaries and help users understand the complete tutorial."""
             
             synthesis_response = client.chat.completions.create(
                 model="gpt-4o",
@@ -1420,13 +1460,37 @@ def analyze_frames_with_vision(frame_paths: List[str]) -> str:
                     "type": "text",
                     "text": f"""These are frames {batch_start+1}-{batch_end} from a video (batch {batch_num} of {total_batches}). 
 
-Analyze the visual content in these frames and describe:
-1) What's happening in this segment of the video
-2) Key visual elements, text, or diagrams shown
-3) Main topics, themes, or educational content in this segment
-4) Any important details or changes from previous segments
+Provide a DETAILED and COMPREHENSIVE analysis of the visual content in these frames. Describe:
 
-Be detailed and specific about what you see in these frames."""
+1. **What's Happening**: 
+   - What actions, activities, or events are occurring in this segment?
+   - Who or what is the focus? (person, object, screen, etc.)
+   - What is the context or setting?
+
+2. **Visual Elements**:
+   - What objects, tools, or items are visible?
+   - Any text, labels, or UI elements shown?
+   - Diagrams, charts, or visual aids present?
+   - Colors, layout, or design elements?
+
+3. **Content Analysis**:
+   - What topics, concepts, or subjects are being covered?
+   - What educational or informational content is presented?
+   - What skills, techniques, or processes are demonstrated?
+   - Any specific instructions, steps, or procedures shown?
+
+4. **Details & Observations**:
+   - Specific details about what's visible on screen
+   - Any notable changes or progression from previous segments
+   - Important visual cues or indicators
+   - Context clues that help understand the content
+
+5. **Purpose & Intent**:
+   - What is the purpose of this segment?
+   - What is the viewer meant to learn or understand?
+   - How does this segment contribute to the overall video?
+
+Be extremely detailed, specific, and comprehensive. Describe everything you see and analyze the meaning and context."""
                 }
             ]
             
@@ -1477,18 +1541,42 @@ Be detailed and specific about what you see in these frames."""
         logger.info(f"Processed {len(all_analyses)} batches, combining into comprehensive analysis...")
         
         # Use GPT-4 to synthesize all batch analyses into one comprehensive description
-        synthesis_prompt = f"""You have analyzed a video by processing it in {len(all_analyses)} segments. Here are the analyses from each segment:
+        synthesis_prompt = f"""You have analyzed a video by processing it in {len(all_analyses)} segments. Here are the detailed analyses from each segment:
 
 {combined_analyses}
 
-Based on all these segment analyses, provide a comprehensive description of the ENTIRE video that:
-1. Captures the overall narrative/story/progression
-2. Identifies all main topics and themes covered
-3. Describes key visual elements and content throughout
-4. Notes any progression, changes, or evolution in the video
-5. Provides a complete understanding of what the full video is about
+Based on all these segment analyses, provide a COMPREHENSIVE and DETAILED description of the ENTIRE video that:
 
-Be comprehensive and detailed, covering the entire video content."""
+1. **Overall Narrative & Progression**:
+   - What is the complete story, tutorial, or narrative arc?
+   - How does the content progress from beginning to end?
+   - What is the logical flow or sequence of information?
+
+2. **Complete Content Coverage**:
+   - All main topics, themes, and subjects covered throughout
+   - Every key concept, skill, or piece of information presented
+   - All tools, techniques, or methods demonstrated
+   - Complete list of visual elements, objects, or items shown
+
+3. **Detailed Visual Analysis**:
+   - Comprehensive description of all visual content
+   - All text, labels, UI elements, or on-screen information
+   - Complete inventory of objects, tools, or items visible
+   - Full description of diagrams, charts, or visual aids
+
+4. **Educational Content**:
+   - All steps, instructions, or procedures shown
+   - Complete workflow or process demonstrated
+   - All skills, techniques, or knowledge taught
+   - Full context and background information
+
+5. **Comprehensive Understanding**:
+   - Complete understanding of what the video teaches or demonstrates
+   - Full context of the content and its purpose
+   - All important details and nuances throughout
+   - Complete picture of the video's value and content
+
+Be EXTREMELY comprehensive, detailed, and thorough. Cover every aspect of the video content. This analysis will be used to generate summaries and help users understand the complete video."""
         
         synthesis_response = client.chat.completions.create(
             model="gpt-4o",
@@ -1650,6 +1738,179 @@ If no products are found, return: {{"products": []}}"""
         return []
 
 
+def extract_recipe(frame_paths: List[str], transcript: str = "", visual_analysis: str = "", summary: str = "") -> Optional[Dict[str, Any]]:
+    """
+    Extract recipe from food-related videos using GPT-4 Vision
+    Detects if video is food-related and extracts complete recipe with ingredients and instructions
+    
+    Returns: Recipe dictionary or None if not a food video
+    """
+    if not frame_paths:
+        logger.warning("No frames provided for recipe extraction")
+        return None
+    
+    logger.info(f"Extracting recipe from {len(frame_paths)} frames...")
+    
+    try:
+        import base64
+        client = get_openai_client()
+        
+        # Prepare base64 encoded frames (use more frames for recipe extraction)
+        base64_frames = []
+        for frame_path in frame_paths[:15]:  # Use more frames for recipe analysis
+            with open(frame_path, 'rb') as img_file:
+                base64_frames.append(base64.b64encode(img_file.read()).decode('utf-8'))
+        
+        if not base64_frames:
+            logger.warning("No frames encoded for recipe extraction")
+            return None
+        
+        # Build prompt for recipe detection and extraction
+        content = [
+            {
+                "type": "text",
+                "text": f"""Analyze these video frames to determine if this is a food-related video (cooking, baking, recipe tutorial, food preparation, etc.).
+
+If this IS a food-related video, extract the complete recipe with:
+1. Recipe name
+2. Description
+3. Servings (if mentioned)
+4. Prep time, cook time, total time (if mentioned)
+5. Difficulty level (easy/medium/hard)
+6. Cuisine type (if mentioned)
+7. Complete list of ingredients with amounts and units
+8. Step-by-step cooking instructions
+9. Any tips or notes
+
+For ingredients, extract:
+- Ingredient name
+- Amount (e.g., "2", "1/2", "3/4")
+- Unit (e.g., "cups", "tablespoons", "grams", "pieces")
+- Any special notes (e.g., "chopped", "at room temperature")
+
+For instructions, extract:
+- Step number
+- Detailed instruction
+- Duration/time if mentioned
+- Temperature if mentioned (e.g., "350°F", "180°C")
+
+Format your response as JSON:
+{{
+  "isFoodVideo": true/false,
+  "recipe": {{
+    "recipeName": "Name of the recipe",
+    "description": "Brief description of the dish",
+    "servings": 4,
+    "prepTime": "15 minutes",
+    "cookTime": "30 minutes",
+    "totalTime": "45 minutes",
+    "difficulty": "easy|medium|hard",
+    "cuisine": "Italian|Mexican|Asian|etc.",
+    "ingredients": [
+      {{
+        "name": "Ingredient name",
+        "amount": "2",
+        "unit": "cups",
+        "notes": "chopped"
+      }}
+    ],
+    "instructions": [
+      {{
+        "stepNumber": 1,
+        "instruction": "Detailed step-by-step instruction",
+        "duration": "5 minutes",
+        "temperature": "350°F"
+      }}
+    ],
+    "tips": ["Tip 1", "Tip 2"]
+  }}
+}}
+
+If this is NOT a food-related video, return:
+{{
+  "isFoodVideo": false
+}}
+
+Be thorough and extract ALL ingredients and steps shown in the video."""
+            }
+        ]
+        
+        # Add frames
+        for frame in base64_frames:
+            content.append({
+                "type": "image_url",
+                "image_url": {
+                    "url": f"data:image/jpeg;base64,{frame}"
+                }
+            })
+        
+        # Add transcript, visual analysis, and summary context if available
+        if transcript or visual_analysis or summary:
+            context_text = ""
+            if transcript:
+                context_text += f"\n\nAudio Transcript (first 3000 chars):\n{transcript[:3000]}"
+            if visual_analysis:
+                context_text += f"\n\nVisual Analysis:\n{visual_analysis[:1500]}"
+            if summary:
+                context_text += f"\n\nVideo Summary:\n{summary[:500]}"
+            
+            content[0]["text"] += context_text
+        
+        # Call GPT-4 Vision
+        response = client.chat.completions.create(
+            model="gpt-4o",
+            messages=[
+                {"role": "system", "content": "You are an expert chef and recipe analyzer. You can identify food-related videos and extract complete, detailed recipes with precise ingredients and step-by-step instructions. Always respond with valid JSON."},
+                {"role": "user", "content": content}
+            ],
+            response_format={"type": "json_object"},
+            max_completion_tokens=3000,  # More tokens for detailed recipes
+            temperature=0.7
+        )
+        
+        result = json.loads(response.choices[0].message.content)
+        
+        # Check if it's a food video
+        if not result.get("isFoodVideo", False):
+            logger.info("Video is not food-related, skipping recipe extraction")
+            return None
+        
+        recipe = result.get("recipe")
+        if not recipe:
+            logger.warning("Food video detected but no recipe extracted")
+            return None
+        
+        # Validate recipe structure
+        if not recipe.get("recipeName") or not recipe.get("ingredients") or not recipe.get("instructions"):
+            logger.warning("Recipe missing required fields")
+            return None
+        
+        # Ensure ingredients and instructions are lists
+        if not isinstance(recipe.get("ingredients"), list):
+            recipe["ingredients"] = []
+        if not isinstance(recipe.get("instructions"), list):
+            recipe["instructions"] = []
+        
+        logger.info(json.dumps({
+            "event": "recipe_extracted",
+            "recipe_name": recipe.get("recipeName"),
+            "ingredient_count": len(recipe.get("ingredients", [])),
+            "instruction_count": len(recipe.get("instructions", []))
+        }))
+        
+        return recipe
+        
+    except Exception as e:
+        logger.error(json.dumps({
+            "event": "recipe_extraction_failed",
+            "error": str(e),
+            "error_type": type(e).__name__
+        }))
+        import traceback
+        logger.error(f"Recipe extraction traceback: {traceback.format_exc()}")
+        return None
+
+
 def generate_summary_and_keypoints(
     transcript: str,
     visual_analysis: str,
@@ -1691,15 +1952,28 @@ This is a screen recording showing a tutorial or demonstration. Focus on:
 - Key actions and workflows
 - Text content visible on screen
 
-Based on the above, provide:
-1. A BRIEF summary (2-3 sentences maximum, 50-80 words) that captures the main tutorial content and purpose
-2. 3-5 key points or main takeaways (each 10-30 words) focusing on actionable steps and important information
-3. 5-10 relevant tags for searching (single words or short phrases, lowercase, no spaces or use hyphens). Include:
+Based on the comprehensive analysis above, provide a DETAILED summary:
+
+1. **Summary** (3-5 sentences, 100-150 words): 
+   - Provide a comprehensive summary that captures the complete tutorial content
+   - Describe what is being taught or demonstrated
+   - Explain the purpose, workflow, and key outcomes
+   - Include important details about tools, processes, and techniques shown
+   - Be thorough and informative
+
+2. **Key Points** (5-8 points, each 20-40 words):
+   - List all major steps, processes, or techniques demonstrated
+   - Include actionable information and important details
+   - Cover all significant aspects of the tutorial
+   - Be comprehensive and detailed
+
+3. **Tags** (8-15 relevant tags, lowercase, hyphenated):
    - Main topics/subjects covered
    - Tools, apps, or technologies mentioned
    - Skills or concepts taught
    - Categories or genres
    - Key terms from the content
+   - Specific features or functions demonstrated
 
 Format your response as JSON:
 {{
@@ -1722,15 +1996,28 @@ AUDIO TRANSCRIPTION:
 VISUAL ANALYSIS:
 {visual_analysis if visual_analysis else "No visual analysis available"}
 
-Based on the above, provide:
-1. A BRIEF summary (2-3 sentences maximum, 50-80 words) that captures the main content and purpose
-2. 3-5 key points or main takeaways (each 10-30 words)
-3. 5-10 relevant tags for searching (single words or short phrases, lowercase, no spaces or use hyphens). Include:
+Based on the comprehensive analysis above, provide a DETAILED summary:
+
+1. **Summary** (4-6 sentences, 120-180 words):
+   - Provide a comprehensive summary that captures the complete video content
+   - Describe what is shown, discussed, or demonstrated
+   - Explain the main topics, themes, and purpose
+   - Include important details about visual content, actions, and information presented
+   - Be thorough, informative, and detailed
+
+2. **Key Points** (6-10 points, each 25-50 words):
+   - List all major topics, concepts, or takeaways
+   - Include important details and insights
+   - Cover all significant aspects of the video
+   - Be comprehensive and detailed
+
+3. **Tags** (10-15 relevant tags, lowercase, hyphenated):
    - Main topics/subjects covered
    - Tools, apps, or technologies mentioned
    - Skills or concepts discussed
    - Categories or genres
    - Key terms from the content
+   - Specific elements or features shown
 
 Format your response as JSON:
 {{
@@ -1744,11 +2031,11 @@ Format your response as JSON:
         response = client.chat.completions.create(
             model="gpt-4o",
             messages=[
-                {"role": "system", "content": "You are a helpful assistant that creates concise, informative video summaries."},
+                {"role": "system", "content": "You are an expert video analyst that creates comprehensive, detailed, and informative video summaries. Always provide thorough analysis covering all aspects of the video content."},
                 {"role": "user", "content": prompt}
             ],
             response_format={"type": "json_object"},
-            max_completion_tokens=1000,  # Increased to accommodate tags
+            max_completion_tokens=2000,  # Increased for more detailed analysis
             temperature=0.7
         )
         
@@ -1972,10 +2259,11 @@ def save_job_status(job_id: str, status: str, result: Dict[str, Any] = None, err
                 # Re-add thumbnails (they're just URLs, small strings)
                 result_dict['thumbnails'] = thumbnails_backup
                 
-                # Extract products before recalculating size (products will be in separate field)
+                # Extract products and recipe before recalculating size (they will be in separate fields)
                 products_backup = result_dict.pop('products', [])
+                recipe_backup = result_dict.pop('recipe', None)
                 
-                # Recalculate size (without products, they're in separate field)
+                # Recalculate size (without products and recipe, they're in separate fields)
                 result_data = json.dumps(result_dict)
                 item['result'] = {'S': result_data}
                 
@@ -1983,6 +2271,16 @@ def save_job_status(job_id: str, status: str, result: Dict[str, Any] = None, err
                 if products_backup:
                     products_json = json.dumps(products_backup)
                     item['products'] = {'S': products_json}
+                
+                # Add recipe as separate field
+                if recipe_backup:
+                    recipe_json = json.dumps(recipe_backup)
+                    item['recipe'] = {'S': recipe_json}
+                    logger.info(json.dumps({
+                        "event": "recipe_saved_to_separate_field",
+                        "job_id": job_id,
+                        "recipe_name": recipe_backup.get('recipeName', 'Unknown') if isinstance(recipe_backup, dict) else 'Unknown'
+                    }))
                 
                 item_size = sum(len(str(v).encode('utf-8')) for v in item.values()) / 1024
                 
@@ -2077,13 +2375,54 @@ def get_all_jobs(status_filter: str = None) -> List[Dict[str, Any]]:
                 # Add products from separate field if available
                 if 'products' in item:
                     try:
-                        products = json.loads(item['products']['S'])
+                        products_json = item['products']['S']
+                        products = json.loads(products_json)
+                        # Ensure products is a list
+                        if not isinstance(products, list):
+                            products = [products] if products else []
+                        
+                        logger.info(json.dumps({
+                            "event": "products_loaded_from_dynamodb",
+                            "job_id": job['jobId'],
+                            "product_count": len(products),
+                            "products": [p.get("name", "unknown") for p in products[:3]] if products else []
+                        }))
+                        
                         if 'result' in job and job['result']:
                             job['result']['products'] = products
                         else:
                             job['result'] = {'products': products}
                     except Exception as e:
-                        logger.warning(f"Failed to parse products field for job {job['jobId']}: {e}")
+                        logger.error(json.dumps({
+                            "event": "products_parse_failed",
+                            "job_id": job['jobId'],
+                            "error": str(e),
+                            "products_raw": item['products']['S'][:200] if 'products' in item else "N/A"
+                        }))
+                
+                # Add recipe from separate field if available
+                if 'recipe' in item:
+                    try:
+                        recipe_json = item['recipe']['S']
+                        recipe = json.loads(recipe_json)
+                        
+                        logger.info(json.dumps({
+                            "event": "recipe_loaded_from_dynamodb",
+                            "job_id": job['jobId'],
+                            "recipe_name": recipe.get('recipeName', 'Unknown') if isinstance(recipe, dict) else 'Unknown'
+                        }))
+                        
+                        if 'result' in job and job['result']:
+                            job['result']['recipe'] = recipe
+                        else:
+                            job['result'] = {'recipe': recipe}
+                    except Exception as e:
+                        logger.error(json.dumps({
+                            "event": "recipe_parse_failed",
+                            "job_id": job['jobId'],
+                            "error": str(e),
+                            "recipe_raw": item['recipe']['S'][:200] if 'recipe' in item else "N/A"
+                        }))
                 
                 if 'error' in item:
                     job['error'] = item['error']['S']
@@ -2194,13 +2533,53 @@ def get_job_status(job_id: str) -> Optional[Dict[str, Any]]:
         # Add products from separate field if available
         if 'products' in item:
             try:
-                products = json.loads(item['products']['S'])
+                products_json = item['products']['S']
+                products = json.loads(products_json)
+                # Ensure products is a list
+                if not isinstance(products, list):
+                    products = [products] if products else []
+                
+                logger.info(json.dumps({
+                    "event": "products_loaded_from_dynamodb",
+                    "job_id": result['jobId'],
+                    "product_count": len(products)
+                }))
+                
                 if 'result' in result and result['result']:
                     result['result']['products'] = products
                 else:
                     result['result'] = {'products': products}
             except Exception as e:
-                logger.warning(f"Failed to parse products field for job {result['jobId']}: {e}")
+                        logger.error(json.dumps({
+                            "event": "products_parse_failed",
+                            "job_id": result['jobId'],
+                            "error": str(e),
+                            "products_raw": item['products']['S'][:200] if 'products' in item else "N/A"
+                        }))
+        
+        # Add recipe from separate field if available
+        if 'recipe' in item:
+            try:
+                recipe_json = item['recipe']['S']
+                recipe = json.loads(recipe_json)
+                
+                logger.info(json.dumps({
+                    "event": "recipe_loaded_from_dynamodb",
+                    "job_id": result['jobId'],
+                    "recipe_name": recipe.get('recipeName', 'Unknown') if isinstance(recipe, dict) else 'Unknown'
+                }))
+                
+                if 'result' in result and result['result']:
+                    result['result']['recipe'] = recipe
+                else:
+                    result['result'] = {'recipe': recipe}
+            except Exception as e:
+                logger.error(json.dumps({
+                    "event": "recipe_parse_failed",
+                    "job_id": result['jobId'],
+                    "error": str(e),
+                    "recipe_raw": item['recipe']['S'][:200] if 'recipe' in item else "N/A"
+                }))
         
         if 'error' in item:
             result['error'] = item['error']['S']
@@ -2411,6 +2790,32 @@ def process_video_sync(video_url: str, extract_visual: bool, extract_audio: bool
         if products:
             result['products'] = products
         
+        # Step 11: Extract recipe if food-related video
+        recipe = None
+        if frames and extract_visual:
+            try:
+                # Use key frames if available, otherwise use sample frames
+                recipe_frames = key_frames if key_frames else frames[:15]
+                recipe = extract_recipe(
+                    recipe_frames,
+                    transcript=transcript[:3000] if transcript else "",
+                    visual_analysis=visual_analysis[:1500] if visual_analysis else "",
+                    summary=result.get('summary', '')[:500] if result.get('summary') else ""
+                )
+                if recipe:
+                    logger.info(json.dumps({
+                        "event": "recipe_extracted",
+                        "job_id": req_id,
+                        "recipe_name": recipe.get('recipeName', 'Unknown')
+                    }))
+                    result['recipe'] = recipe
+            except Exception as e:
+                logger.error(json.dumps({
+                    "event": "recipe_extraction_error",
+                    "job_id": req_id,
+                    "error": str(e)
+                }))
+        
         # Log tags to verify they're generated
         tags_count = len(result.get('tags', []))
         logger.info(json.dumps({
@@ -2423,14 +2828,21 @@ def process_video_sync(video_url: str, extract_visual: bool, extract_audio: bool
             "tags": result.get('tags', [])[:5]  # Log first 5 tags
         }))
         
-        # Limit summary to 2-3 lines (for DynamoDB size limits)
+        # Limit summary length (for DynamoDB size limits, but allow more detail)
         if result.get('summary'):
-            summary_lines = result['summary'].split('. ')
-            if len(summary_lines) > 3:
-                result['summary'] = '. '.join(summary_lines[:3]) + '.'
-            # Also limit total length to ~300 chars
-            if len(result['summary']) > 300:
-                result['summary'] = result['summary'][:297] + '...'
+            # Allow longer summaries (up to 500 chars) for better analysis
+            if len(result['summary']) > 500:
+                # Truncate but keep complete sentences
+                summary_lines = result['summary'].split('. ')
+                truncated = []
+                char_count = 0
+                for line in summary_lines:
+                    if char_count + len(line) + 2 <= 497:  # +2 for '. '
+                        truncated.append(line)
+                        char_count += len(line) + 2
+                    else:
+                        break
+                result['summary'] = '. '.join(truncated) + '.' if truncated else result['summary'][:497] + '...'
         
         # Add metadata to result
         result['orientation'] = orientation
@@ -2519,8 +2931,41 @@ def lambda_handler(event, context):
                 }))
                 return handle_s3_event(event, context)
         
-        # Removed async Lambda invocation handler - processing now happens directly
-        # This prevents duplicate job creation
+        # Check if this is an async processing invocation (from Lambda invoke)
+        if isinstance(event, dict) and event.get("action") == "process":
+            logger.info(json.dumps({
+                "event": "async_process_request_detected",
+                "request_id": req_id,
+                "job_id": event.get("job_id"),
+                "video_url": event.get("video_url")
+            }))
+            
+            job_id = event.get("job_id")
+            video_url = event.get("video_url")
+            extract_visual = event.get("extract_visual", True)
+            extract_audio = event.get("extract_audio", True)
+            
+            if not job_id or not video_url:
+                logger.error(json.dumps({
+                    "event": "async_process_invalid_payload",
+                    "request_id": req_id,
+                    "event": event
+                }))
+                return {
+                    "statusCode": 400,
+                    "body": json.dumps({"error": "Missing job_id or video_url in async payload"})
+                }
+            
+            # Process the video asynchronously
+            process_video_async(job_id, video_url, extract_visual, extract_audio)
+            
+            return {
+                "statusCode": 200,
+                "body": json.dumps({
+                    "message": "Processing started",
+                    "job_id": job_id
+                })
+            }
         
         # Check if this is a status check request
         path = event.get("path", "") if isinstance(event, dict) else ""
@@ -2696,40 +3141,48 @@ def lambda_handler(event, context):
             "extract_audio": extract_audio
         }))
         
-        # Save initial job status and start processing in background thread
-        # This allows us to return immediately while processing continues
+        # Save initial job status and invoke Lambda asynchronously
+        # This allows us to return immediately while processing continues in a separate invocation
         try:
             # Save initial job status
             save_job_status(job_id, "queued")
             
-            # Start processing in background thread (non-daemon so Lambda waits for it)
-            def process_in_background():
-                try:
-                    logger.info(json.dumps({
-                        "event": "background_processing_start",
-                        "request_id": req_id,
-                        "job_id": job_id,
-                        "url": video_url
-                    }))
-                    process_video_async(job_id, video_url, extract_visual, extract_audio)
-                except Exception as e:
-                    logger.error(json.dumps({
-                        "event": "background_processing_failed",
-                        "request_id": req_id,
-                        "job_id": job_id,
-                        "error": str(e)
-                    }))
-                    import traceback
-                    save_job_status(job_id, "failed", error=f"{str(e)}\n{traceback.format_exc()}")
+            # Invoke Lambda asynchronously to process the video
+            # Get function name from context
+            function_name = context.function_name if context else os.environ.get("AWS_LAMBDA_FUNCTION_NAME", "video-processor")
             
-            # Start background thread (non-daemon - Lambda will wait for it to complete)
-            bg_thread = threading.Thread(target=process_in_background, daemon=False)
-            bg_thread.start()
+            lambda_client = boto3.client('lambda', region_name=os.environ.get("AWS_REGION", "us-east-1"))
+            
+            # Prepare payload for async invocation
+            async_payload = {
+                "action": "process",
+                "job_id": job_id,
+                "video_url": video_url,
+                "extract_visual": extract_visual,
+                "extract_audio": extract_audio
+            }
             
             logger.info(json.dumps({
-                "event": "background_thread_started",
+                "event": "invoking_async_processing",
                 "request_id": req_id,
-                "job_id": job_id
+                "job_id": job_id,
+                "function_name": function_name,
+                "url": video_url
+            }))
+            
+            # Invoke Lambda asynchronously (InvocationType='Event' returns immediately after queuing)
+            response = lambda_client.invoke(
+                FunctionName=function_name,
+                InvocationType='Event',  # Asynchronous invocation
+                Payload=json.dumps(async_payload)
+            )
+            
+            logger.info(json.dumps({
+                "event": "async_invocation_triggered",
+                "request_id": req_id,
+                "job_id": job_id,
+                "status_code": response.get("StatusCode"),
+                "response_metadata": response.get("ResponseMetadata", {})
             }))
         except Exception as e:
             # Log error and save error status

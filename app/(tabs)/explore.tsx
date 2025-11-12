@@ -9,6 +9,7 @@ import { useVideos } from '@/contexts/VideoContext';
 import { Video } from '@/types/video';
 import { APIService } from '@/services/api';
 import { TagList } from '@/components/tag';
+import { RecipeCard } from '@/components/recipe-card';
 
 export default function VideoMemoryScreen() {
   const colorScheme = useColorScheme();
@@ -89,19 +90,30 @@ export default function VideoMemoryScreen() {
   };
 
   const renderVideoCard = ({ item }: { item: Video }) => {
+    // Safety check - ensure item exists and has required fields
+    if (!item || !item.id) {
+      return null;
+    }
+
     const isExpanded = expandedId === item.id;
     const currentThumbnailIndex = thumbnailIndices[item.id] || 0;
     
+    // Ensure arrays are valid
+    const tags = Array.isArray(item.tags) ? item.tags : [];
+    const products = Array.isArray(item.products) ? item.products.filter(p => p && typeof p === 'object' && p.name && p.url) : [];
+    const thumbnails = Array.isArray(item.thumbnails) ? item.thumbnails : [];
+    
     // Debug logging
-    if (item.thumbnails) {
-      console.log(`[Video ${item.id}] Thumbnails count: ${item.thumbnails.length}`, item.thumbnails.map((_, i) => i));
+    if (thumbnails.length > 0) {
+      console.log(`[Video ${item.id}] Thumbnails count: ${thumbnails.length}`, thumbnails.map((_, i) => i));
+    }
+    
+    // Debug logging for products
+    if (products.length > 0) {
+      console.log(`[Video ${item.id}] Products:`, products);
     }
 
     return (
-      <TouchableOpacity
-        activeOpacity={0.7}
-        onPress={() => toggleExpand(item.id)}
-      >
         <ThemedView
           style={[
             styles.videoCard,
@@ -140,17 +152,17 @@ export default function VideoMemoryScreen() {
           </ThemedText>
 
           {/* Display tags */}
-          {item.tags && item.tags.length > 0 && (
-            <TagList tags={item.tags} />
+          {tags.length > 0 && (
+            <TagList tags={tags} />
           )}
 
           {/* Display product links */}
-          {item.products && item.products.length > 0 && (
+          {products.length > 0 && (
             <ThemedView style={styles.productsContainer}>
               <ThemedText type="defaultSemiBold" style={styles.productsLabel}>
                 Products & Links
               </ThemedText>
-              {item.products.map((product, index) => (
+              {products.map((product, index) => (
                 <TouchableOpacity
                   key={index}
                   style={styles.productItem}
@@ -187,17 +199,29 @@ export default function VideoMemoryScreen() {
             </ThemedView>
           )}
 
+          {/* Display Recipe Card if video has a recipe */}
+          {item.recipe && 
+           typeof item.recipe === 'object' && 
+           item.recipe.recipeName && 
+           (Array.isArray(item.recipe.ingredients) || Array.isArray(item.recipe.instructions)) && (
+            <View style={styles.recipeSection}>
+              <RecipeCard recipe={item.recipe} />
+            </View>
+          )}
+
           {/* Display AI-selected key frame thumbnails - Instagram style swipeable */}
-          {item.thumbnails && item.thumbnails.length > 0 && (
+          {thumbnails.length > 0 && (
             <View style={styles.thumbnailsContainer}>
               <FlatList
-                data={item.thumbnails}
+                data={thumbnails}
                 horizontal
                 pagingEnabled
                 showsHorizontalScrollIndicator={false}
                 snapToInterval={Dimensions.get('window').width - 40}
                 snapToAlignment="start"
                 decelerationRate="fast"
+                scrollEnabled={true}
+                nestedScrollEnabled={true}
                 keyExtractor={(_, index) => `thumbnail-${item.id}-${index}`}
                 renderItem={({ item: thumbnail, index }) => {
                   const thumbnailWidth = Dimensions.get('window').width - 40;
@@ -220,7 +244,7 @@ export default function VideoMemoryScreen() {
                   const index = Math.round(
                     event.nativeEvent.contentOffset.x / thumbnailWidth
                   );
-                  const clampedIndex = Math.max(0, Math.min(index, item.thumbnails.length - 1));
+                  const clampedIndex = Math.max(0, Math.min(index, thumbnails.length - 1));
                   setThumbnailIndices(prev => ({
                     ...prev,
                     [item.id]: clampedIndex
@@ -228,9 +252,9 @@ export default function VideoMemoryScreen() {
                 }}
               />
               {/* Dots indicator - Always show if we have thumbnails */}
-              {item.thumbnails.length > 0 && (
+              {thumbnails.length > 0 && (
                 <View style={styles.dotsContainer}>
-                  {item.thumbnails.map((_, idx) => (
+                  {thumbnails.map((_, idx) => (
                     <View
                       key={idx}
                       style={[
@@ -267,15 +291,18 @@ export default function VideoMemoryScreen() {
             </>
           )}
 
-          <ThemedView style={styles.expandIndicator}>
+          <TouchableOpacity 
+            style={styles.expandIndicator}
+            onPress={() => toggleExpand(item.id)}
+            activeOpacity={0.7}
+          >
             <IconSymbol
               name={isExpanded ? 'chevron.up' : 'chevron.down'}
               size={20}
               color={Colors[colorScheme ?? 'dark'].icon}
             />
-          </ThemedView>
+          </TouchableOpacity>
         </ThemedView>
-      </TouchableOpacity>
     );
   };
 
@@ -290,7 +317,7 @@ export default function VideoMemoryScreen() {
           />
           <ThemedView>
             <ThemedText type="title" style={styles.headerTitle}>
-              Video Memory
+              Project R
             </ThemedText>
             <ThemedText style={styles.headerSubtitle}>
               {videos.length} videos saved
@@ -488,6 +515,10 @@ const styles = StyleSheet.create({
     marginTop: 12,
     marginBottom: 12,
   },
+  recipeSection: {
+    marginTop: 12,
+    marginBottom: 12,
+  },
   productsLabel: {
     marginBottom: 8,
     fontSize: 14,
@@ -541,6 +572,7 @@ const styles = StyleSheet.create({
   expandIndicator: {
     alignItems: 'center',
     marginTop: 8,
+    padding: 8,
   },
   emptyState: {
     flex: 1,

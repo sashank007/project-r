@@ -75,6 +75,7 @@ export function VideoProvider({ children }: { children: React.ReactNode }) {
       keyPoints: response.keyPoints,
       tags: response.tags || [], // Save tags from AI analysis
       products: response.products || [], // Save products from AI analysis
+      recipe: response.recipe, // Save recipe from AI analysis
       savedAt: new Date().toISOString().split('T')[0],
       orientation: response.orientation,
       isScreenRecording: response.isScreenRecording,
@@ -105,6 +106,13 @@ export function VideoProvider({ children }: { children: React.ReactNode }) {
         .filter(job => job.result) // Only include jobs with results
         .map(job => {
           const result = job.result!;
+          
+          // Debug logging for products
+          if (result.products) {
+            console.log(`[VideoContext] Job ${job.jobId} has products:`, result.products);
+            console.log(`[VideoContext] Products type:`, typeof result.products, Array.isArray(result.products));
+          }
+          
           return {
             id: job.jobId,
             url: result.thumbnails?.[0] || '', // Use thumbnail URL or empty
@@ -113,7 +121,8 @@ export function VideoProvider({ children }: { children: React.ReactNode }) {
             summary: result.summary || '',
             keyPoints: result.keyPoints || [],
             tags: result.tags || [], // Load tags from DynamoDB
-            products: result.products || [], // Load products from DynamoDB
+            products: Array.isArray(result.products) ? result.products : (result.products ? [result.products] : []), // Ensure products is an array
+            recipe: result.recipe, // Load recipe from DynamoDB
             savedAt: job.createdAt ? new Date(job.createdAt).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
             orientation: result.orientation,
             isScreenRecording: result.isScreenRecording,
