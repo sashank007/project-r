@@ -6,7 +6,7 @@
 import { Platform } from 'react-native';
 
 const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+const tintColorDark = '#E91E63'; // Darker pink accent for dark mode
 
 export const Colors = {
   light: {
@@ -18,11 +18,11 @@ export const Colors = {
     tabIconSelected: tintColorLight,
   },
   dark: {
-    text: '#ECEDEE',
-    background: '#151718',
+    text: '#FFE5F0', // Soft pink-tinted white for text
+    background: '#000000', // Pure black background
     tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
+    icon: '#8B7B8B', // Muted purple-gray for icons
+    tabIconDefault: '#6B6B6B',
     tabIconSelected: tintColorDark,
   },
 };

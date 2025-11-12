@@ -1,0 +1,32 @@
+# AWS Lambda video processing dependencies
+
+# Video downloading
+yt-dlp==2023.12.30
+pytubefix==6.10.2
+
+# YouTube transcript API (no download needed for captions)
+youtube-transcript-api==0.6.1
+
+# Google YouTube Data API v3
+google-api-python-client==2.108.0
+google-auth==2.25.2
+google-auth-httplib2==0.2.0
+
+# Numpy (install first to avoid compilation issues)
+numpy==1.26.4
+
+# Video frame extraction (following OpenAI Cookbook approach)
+opencv-python-headless==4.8.1.78
+
+# OpenAI for Whisper transcription and GPT-4 summarization
+openai>=1.12.0
+
+# Image processing
+Pillow==10.1.0
+
+# HTTP requests
+requests==2.31.0
+
+# Additional utilities
+python-dotenv==1.0.0
+
